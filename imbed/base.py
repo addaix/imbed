@@ -55,6 +55,11 @@ def identity(x):
     return x
 
 
+def _none_for_any_key(key):
+    """The default ``value_of_key``: an empty value (``None``) for every key."""
+    return None
+
+
 @dataclass
 class ComputedValuesMapping(KvReader, Mapping):
     """
@@ -68,10 +73,15 @@ class ComputedValuesMapping(KvReader, Mapping):
     >>> m['apple']
     5
 
+    By default every key has an empty value:
+
+    >>> ComputedValuesMapping(('apple',))['apple'] is None
+    True
+
     """
 
     keys_factory: Callable[[], Iterable[KT]] | None
-    value_of_key: Callable[[KT], Any] = partial(identity, None)
+    value_of_key: Callable[[KT], Any] = _none_for_any_key
 
     def __post_init__(self):
         if not callable(self.keys_factory):
